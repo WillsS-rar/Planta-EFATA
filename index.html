@@ -80,7 +80,7 @@ input{font:inherit;padding:12px;border-radius:12px;border:2px solid var(--teal);
    <div class="bar"><i id="bar"></i></div>
    <div class="nums"><div>Reunido<b id="rec">0</b></div><div style="text-align:right">Meta<b id="meta">0</b></div></div>
    <div class="nums"><div>Falta<b id="falta">0</b></div></div>
-   <div class="pill">Tu ofrenda <em>alumbra</em> a toda la comunidad</div>
+   <div class="pill">Tu ofrenda <em>alumbra</em> a toda la congregación</div>
   </section>
  </div>
  <footer>
@@ -133,39 +133,59 @@ $('logo').onclick=()=>{taps++;clearTimeout(tt);tt=setTimeout(()=>taps=0,900);
  if(taps>=3){taps=0;$('msg').textContent='';$('panel').classList.add('open')}};
 $('cx').onclick=()=>$('panel').classList.remove('open');
 
-/* video en bucle: se dibuja en un canvas y se graba */
+/* video wide 16:9 para televisores */
 $('vid').onclick=async()=>{
- const m=$('msg');m.textContent='Grabando video (7 s)…';
- const W=720,H=960,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
- const ld=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)});
- const [ig,ic]=await Promise.all([ld(SV(true)),ld(SV(false))]);
+ const m=$('msg');m.textContent='Grabando video (10 s)…';
+ const W=1920,H=1080,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+ try{await Promise.all([document.fonts.load('80px "DM Serif Display"'),document.fonts.load('600 30px Lexend'),document.fonts.load('30px Lexend')])}catch(e){}
+ const ld=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
+ const sv=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+ const lg=$('logo').querySelector('img');
+ const [ig,ic,il]=await Promise.all([ld(sv(SV(true))),ld(sv(SV(false))),ld(lg?lg.src:'')]);
  const mt=['video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));
  if(!mt){m.textContent='Tu navegador no puede grabar video.';return}
- const rec=new MediaRecorder(cv.captureStream(30),{mimeType:mt,videoBitsPerSecond:4e6}),ch=[];
+ const rec=new MediaRecorder(cv.captureStream(30),{mimeType:mt,videoBitsPerSecond:8e6}),ch=[];
  rec.ondataavailable=e=>e.data.size&&ch.push(e.data);
- const target=pc()/100,T0=performance.now();
- const draw=()=>{const t=(performance.now()-T0)/1000,k=Math.min(1,t/4),p=target*(1-Math.pow(1-k,3));
-  x.fillStyle='#8fcfd4';x.fillRect(0,0,W,H);
-  x.fillStyle='#1a0f7a';x.beginPath();x.roundRect(30,30,W-60,360,36);x.fill();
-  x.fillStyle='#f0e3c8';x.font='56px "DM Serif Display",Georgia,serif';x.textAlign='center';
-  x.fillText('Una planta eléctrica',W/2,120);x.fillText('para nuestra casa',W/2,190);
-  x.fillStyle='#fdd05a';x.font='22px Lexend,sans-serif';x.fillText('IGLESIA AVIVAMIENTO EFATA',W/2,240);
-  const fy=Math.sin(t*1.6)*6,gx=110,gy=250+fy,gw=500,gh=375;
-  x.globalAlpha=.55;x.drawImage(ig,gx,gy,gw,gh);x.globalAlpha=1;
-  x.save();x.beginPath();x.rect(gx,gy+gh*(1-p),gw,gh*p+2);x.clip();x.drawImage(ic,gx,gy,gw,gh);x.restore();
-  x.fillStyle='#f0e3c8';x.beginPath();x.roundRect(30,660,W-60,270,36);x.fill();
-  x.fillStyle='#1a0f7a';x.font='96px "DM Serif Display",Georgia,serif';x.fillText(Math.round(p*100)+'%',W/2,770);
-  x.fillStyle='#8fcfd4';x.beginPath();x.roundRect(80,800,W-160,22,11);x.fill();
-  const g=x.createLinearGradient(80,0,W-80,0);g.addColorStop(0,'#4fb8d6');g.addColorStop(1,'#fdd05a');
-  x.fillStyle=g;x.beginPath();x.roundRect(80,800,Math.max(22,(W-160)*p),22,11);x.fill();
-  x.fillStyle='#1a0f7a';x.font='28px Lexend,sans-serif';x.fillText(fmt(S.goal*p)+' de '+fmt(S.goal),W/2,880);
-  x.strokeStyle='#86b4c8';x.lineWidth=14;x.lineCap='round';x.beginPath();
-  for(let i=0;i<=W;i+=10){const y=945+Math.sin(i/40+t*3)*6;i?x.lineTo(i,y):x.moveTo(i,y)}x.stroke();};
+ const target=pc()/100,T0=performance.now(),SER='"DM Serif Display",Georgia,serif',SAN='Lexend,system-ui,sans-serif';
+ const rr=(a,b,c,d,r,f)=>{x.fillStyle=f;x.beginPath();x.roundRect(a,b,c,d,r);x.fill()};
+ const draw=()=>{const t=(performance.now()-T0)/1000,k=Math.max(0,Math.min(1,(t-.8)/4)),p=target*(1-Math.pow(1-k,3));
+  x.fillStyle='#8fcfd4';x.fillRect(0,0,W,H);x.textBaseline='alphabetic';
+  /* título */
+  x.textAlign='left';x.fillStyle='#1a0f7a';x.font='84px '+SER;
+  x.fillText('Una planta eléctrica',90,135);x.fillText('para nuestra casa',90,225);
+  x.fillStyle='#f0e3c8';x.fillRect(90,148,Math.min(x.measureText('Una planta eléctrica').width,780),6);
+  x.fillStyle='#86b4c8';rr(1330,60,500,44,10,'#86b4c8');x.fillStyle='#f0e3c8';x.font='22px '+SAN;x.textAlign='center';x.fillText('IGLESIA AVIVAMIENTO EFATA',1580,90);
+  /* tarjeta izquierda */
+  rr(90,270,840,660,44,'#1a0f7a');
+  const gw=620,gh=465,gx=90+(840-gw)/2,gy=330+Math.sin(t*1.6)*8;
+  x.globalAlpha=.55;if(ig)x.drawImage(ig,gx,gy,gw,gh);x.globalAlpha=1;
+  x.save();x.beginPath();x.rect(gx,gy+gh*(1-p),gw,gh*p+2);x.clip();if(ic)x.drawImage(ic,gx,gy,gw,gh);x.restore();
+  /* tarjeta derecha */
+  rr(960,270,870,660,44,'#f0e3c8');
+  const cx=1395,cy=440,R=105;
+  x.lineWidth=24;x.lineCap='round';x.strokeStyle='#8fcfd4';x.beginPath();x.arc(cx,cy,R,0,7);x.stroke();
+  if(p>0){x.strokeStyle='#1a0f7a';x.beginPath();x.arc(cx,cy,R,-Math.PI/2,-Math.PI/2+Math.PI*2*p);x.stroke()}
+  x.fillStyle='#1a0f7a';x.textAlign='center';x.font='64px '+SER;x.fillText(Math.round(p*100)+'%',cx,cy+22);
+  rr(1020,610,750,30,15,'#8fcfd4');
+  if(p>0){const g=x.createLinearGradient(1020,0,1770,0);g.addColorStop(0,'#4fb8d6');g.addColorStop(1,'#fdd05a');rr(1020,610,Math.max(30,750*p),30,15,g)}
+  x.fillStyle='#1a0f7a';x.font='26px '+SAN;x.textAlign='left';x.fillText('Reunido',1020,700);x.textAlign='right';x.fillText('Meta',1770,700);
+  x.font='600 40px '+SAN;x.textAlign='left';x.fillText(fmt(S.goal*p),1020,748);x.textAlign='right';x.fillText(fmt(S.goal),1770,748);
+  x.font='26px '+SAN;x.textAlign='left';x.fillText('Falta',1020,800);x.font='600 34px '+SAN;x.fillText(fmt(Math.max(0,S.goal-S.goal*p)),1020,840);
+  rr(1020,860,750,52,26,'#1a0f7a');
+  const a1='Tu ofrenda ',a2='alumbra',a3=' a toda la congregación';x.font='24px '+SAN;
+  const w1=x.measureText(a1).width,w2=x.measureText(a2).width,w3=x.measureText(a3).width,sx=1395-(w1+w2+w3)/2;
+  x.textAlign='left';x.fillStyle='#f0e3c8';x.fillText(a1,sx,893);x.fillStyle='#fdd05a';x.fillText(a2,sx+w1,893);x.fillStyle='#f0e3c8';x.fillText(a3,sx+w1+w2,893);
+  /* olas y pie */
+  x.strokeStyle='#86b4c8';x.lineWidth=18;x.lineCap='round';x.beginPath();
+  for(let i=-20;i<=W+20;i+=10){const y=1005+Math.sin(i/60-t*2.2)*10;i<0?x.moveTo(i,y):x.lineTo(i,y)}x.stroke();
+  x.fillStyle='#f0e3c8';x.font='24px '+SAN;x.textAlign='center';x.fillText('I G L E S I A   A V I V A M I E N T O   E F A T A',W/2,1060);
+  if(il)x.drawImage(il,1790,950,88,100);};
  rec.start();const iv=setInterval(draw,1000/30);
- await new Promise(r=>setTimeout(r,7000));clearInterval(iv);
+ await new Promise(r=>setTimeout(r,10000));clearInterval(iv);
  const done=new Promise(r=>rec.onstop=r);rec.stop();await done;
  const ext=mt.startsWith('video/mp4')?'mp4':'webm',blob=new Blob(ch,{type:mt.split(';')[0]});
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='planta-electrica.'+ext;document.body.appendChild(a);a.click();a.remove();m.textContent='Video listo. Al reproducirlo, activa repetir (bucle).';
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='planta-electrica-tv.'+ext;document.body.appendChild(a);a.click();a.remove();
+ m.textContent='Video listo. Al reproducirlo, activa repetir (bucle).';
 };
 </script>
 </body>
