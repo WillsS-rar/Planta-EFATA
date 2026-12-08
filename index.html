@@ -154,8 +154,7 @@ async function makeVideo(kind){
   const sv=q=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(q);
   const lg=$('logo').querySelector('img');
   const [ig,ic,il]=await Promise.all([ld(sv(SV(true))),ld(sv(SV(false))),ld(lg?lg.src:'')]);
-  const mt=['video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
-  if(!mt)throw 0;
+  const mt=['video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
   const SER='"DM Serif Display",Georgia,serif',SAN='Lexend,system-ui,sans-serif',INK='#1a0f7a',CR='#f0e3c8',TE='#8fcfd4';
   const C=wide?{c1:[80,190,740,750],c2:[850,190,990,750],gen:[130,325,640,480],ring:[1100,400,120,34],pct:88,
    am:{x:1290,y:480,sz:150,w:510,al:'left',ly:340,ls:40},bar:[890,600,910,44],
@@ -163,7 +162,7 @@ async function makeVideo(kind){
   :{c1:[60,360,960,520],c2:[60,910,960,840],gen:[240,395,600,450],ring:[540,1075,120,34],pct:88,
    am:{x:540,y:1385,sz:130,w:860,al:'center',ly:1265,ls:38},bar:[120,1420,840,42],
    me:{x:120,al:'left'},fa:{x:960,al:'right'},ly:1545,vy:1610,vs:64,vw:380,ll:34,pill:[120,1650,840,70,34,1695],wy:1820,fy:1885,lg:[950,1795,70,80]};
-  const rr=(g,a,b,c,d,r,f)=>{g.fillStyle=f;g.beginPath();g.roundRect(a,b,c,d,r);g.fill()};
+  const rr=(g,a,b,c,d,r,f)=>{g.fillStyle=f;g.beginPath();r=Math.min(r,c/2,d/2);g.moveTo(a+r,b);g.arcTo(a+c,b,a+c,b+d,r);g.arcTo(a+c,b+d,a,b+d,r);g.arcTo(a,b+d,a,b,r);g.arcTo(a,b,a+c,b,r);g.closePath();g.fill()};
   const size=(g,t,w,sz,wt)=>{g.font=wt+' '+sz+'px '+SAN;const q=g.measureText(t).width;return q>w?Math.floor(sz*w/q):sz};
   const mk=(img,w,h)=>{const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);if(img)c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c};
   const bg=mk(ig,C.gen[2],C.gen[3]),bc=mk(ic,C.gen[2],C.gen[3]);
@@ -187,6 +186,7 @@ async function makeVideo(kind){
   s.textAlign='left';s.fillStyle=CR;s.fillText(a1,sx,P[5]);s.fillStyle='#fdd05a';s.fillText(a2,sx+w1,P[5]);s.fillStyle=CR;s.fillText(a3,sx+w1+w2,P[5]);
   s.fillStyle=CR;s.font='500 26px '+SAN;s.textAlign='center';s.fillText('I G L E S I A   A V I V A M I E N T O   E F A T A',LW/2,C.fy);
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  if(!cv.captureStream)throw new Error('este navegador no puede grabar el lienzo');
   const target=pc()/100,[cx,cy,R,lw]=C.ring,[gx,gy0,gw,gh]=C.gen,[bx,by,bw,bh]=C.bar;
   const draw=t=>{
    const q=Math.max(0,Math.min(1,(t-.8)/4)),p=target*(1-Math.pow(1-q,3));
@@ -205,7 +205,8 @@ async function makeVideo(kind){
    if(il)x.drawImage(il,...C.lg);
   };
   draw(0);
-  const rec=new MediaRecorder(cv.captureStream(30),{mimeType:mt,videoBitsPerSecond:low?2.5e6:6e6}),ch=[];
+  const opts={videoBitsPerSecond:low?2.5e6:6e6};if(mt)opts.mimeType=mt;
+  const rec=new MediaRecorder(cv.captureStream(30),opts),ch=[];
   rec.ondataavailable=e=>e.data.size&&ch.push(e.data);
   const stopped=new Promise(r=>rec.onstop=r);
   rec.start(1000);
@@ -215,10 +216,10 @@ async function makeVideo(kind){
    const sc=Math.min(10,Math.floor(el/1000));if(sc!==sec){sec=sc;m.textContent='Grabando… '+sc+' de 10 s. No cierres esta pantalla.'}
    el<10000?requestAnimationFrame(f):res()};requestAnimationFrame(f)});
   rec.stop();await stopped;
-  const ext=mt.startsWith('video/mp4')?'mp4':'webm',blob=new Blob(ch,{type:mt.split(';')[0]});
+  const ty=(rec.mimeType||mt||'video/webm').split(';')[0],ext=ty.includes('mp4')?'mp4':'webm',blob=new Blob(ch,{type:ty});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(wide?'planta-tv.':'planta-celular.')+ext;document.body.appendChild(a);a.click();a.remove();
   m.textContent='Video listo. Al reproducirlo, activa repetir (bucle).';
- }catch(e){m.textContent='No se pudo generar el video en este dispositivo. Prueba desde una computadora.'}
+ }catch(e){console.error(e);m.textContent='No se pudo generar el video ('+((e&&e.message)||e)+'). Prueba desde una computadora.'}
  bW.disabled=bT.disabled=false;
 }
 $('vidW').onclick=()=>makeVideo('w');
