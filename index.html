@@ -10,6 +10,7 @@
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#8fcfd4;--card:#f0e3c8;--tx:#1a0f7a}}
 html{height:100%}
+html,body{max-width:100%;overflow-x:hidden;overflow-x:clip}
 *{box-sizing:border-box}
 body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);font-family:Lexend,system-ui,sans-serif;overflow-x:hidden}
 .serif{font-family:'DM Serif Display',Georgia,serif;font-weight:400}
@@ -42,6 +43,10 @@ h1 span{display:block;width:fit-content;border-bottom:4px solid var(--cream);pad
 @keyframes sh{to{background-position:-200% 0}}
 .nums{display:flex;justify-content:space-between;gap:10px;font-size:14px}
 .nums b{display:block;font-size:20px}
+.stat{text-align:center}.stat b{display:block;font-weight:700;font-size:clamp(44px,12vw,68px);line-height:1.05;color:var(--ink)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;background:#fff8;border-radius:18px;padding:12px}
+.stats b{display:block;font-weight:700;font-size:clamp(26px,7vw,36px);color:var(--ink)}
+.stat span,.stats span{display:block;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
 .pill{background:var(--ink);color:var(--cream);border-radius:99px;padding:16px 22px;font-size:14px;text-align:center}
 .pill em{font-style:normal;color:var(--gold)}
 button{font:inherit;cursor:pointer;border:0;border-radius:99px;padding:12px 20px;background:var(--ink);color:var(--cream)}
@@ -78,8 +83,8 @@ input{font:inherit;padding:12px;border-radius:12px;border:2px solid var(--teal);
     <div class="mid serif"><span id="pctN">0%</span></div>
    </div>
    <div class="bar"><i id="bar"></i></div>
-   <div class="nums"><div>Reunido<b id="rec">0</b></div><div style="text-align:right">Meta<b id="meta">0</b></div></div>
-   <div class="nums"><div>Falta<b id="falta">0</b></div></div>
+   <div class="stat"><span>Reunido</span><b id="rec">0</b></div>
+   <div class="stats"><div><span>Meta</span><b id="meta">0</b></div><div><span>Falta</span><b id="falta">0</b></div></div>
    <div class="pill">Tu ofrenda <em>alumbra</em> a toda la congregación</div>
   </section>
  </div>
@@ -90,7 +95,8 @@ input{font:inherit;padding:12px;border-radius:12px;border:2px solid var(--teal);
  </footer>
 </main>
 
-<div id="panel"><div class="box"><div class="serif" style="font-size:24px">Opciones</div><button class="alt" type="button" id="vid">Descargar video en bucle</button><div id="msg"></div><button type="button" id="cx">Cerrar</button></div></div>
+<div id="panel"><div class="box"><div class="serif" style="font-size:24px">Opciones</div><button class="alt" type="button" id="vidW">Video para TV (horizontal)</button>
+ <button class="alt" type="button" id="vidT">Video para celular (vertical)</button><div id="msg"></div><button type="button" id="cx">Cerrar</button></div></div>
 
 <script type="application/json" id="state">{"raised":45000,"goal":150000,"cur":"$"}</script>
 <script>
@@ -133,60 +139,90 @@ $('logo').onclick=()=>{taps++;clearTimeout(tt);tt=setTimeout(()=>taps=0,900);
  if(taps>=3){taps=0;$('msg').textContent='';$('panel').classList.add('open')}};
 $('cx').onclick=()=>$('panel').classList.remove('open');
 
-/* video wide 16:9 para televisores */
-$('vid').onclick=async()=>{
- const m=$('msg');m.textContent='Grabando video (10 s)…';
- const W=1920,H=1080,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
- try{await Promise.all([document.fonts.load('80px "DM Serif Display"'),document.fonts.load('600 30px Lexend'),document.fonts.load('30px Lexend')])}catch(e){}
- const ld=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
- const sv=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
- const lg=$('logo').querySelector('img');
- const [ig,ic,il]=await Promise.all([ld(sv(SV(true))),ld(sv(SV(false))),ld(lg?lg.src:'')]);
- const mt=['video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));
- if(!mt){m.textContent='Tu navegador no puede grabar video.';return}
- const rec=new MediaRecorder(cv.captureStream(30),{mimeType:mt,videoBitsPerSecond:8e6}),ch=[];
- rec.ondataavailable=e=>e.data.size&&ch.push(e.data);
- const target=pc()/100,T0=performance.now(),SER='"DM Serif Display",Georgia,serif',SAN='Lexend,system-ui,sans-serif';
- const rr=(a,b,c,d,r,f)=>{x.fillStyle=f;x.beginPath();x.roundRect(a,b,c,d,r);x.fill()};
- const draw=()=>{const t=(performance.now()-T0)/1000,k=Math.max(0,Math.min(1,(t-.8)/4)),p=target*(1-Math.pow(1-k,3));
-  x.fillStyle='#8fcfd4';x.fillRect(0,0,W,H);x.textBaseline='alphabetic';
-  /* título */
-  x.textAlign='left';x.fillStyle='#1a0f7a';x.font='84px '+SER;
-  x.fillText('Una planta eléctrica',90,135);x.fillText('para nuestra casa',90,225);
-  x.fillStyle='#f0e3c8';x.fillRect(90,148,Math.min(x.measureText('Una planta eléctrica').width,780),6);
-  x.fillStyle='#86b4c8';rr(1330,60,500,44,10,'#86b4c8');x.fillStyle='#f0e3c8';x.font='22px '+SAN;x.textAlign='center';x.fillText('IGLESIA AVIVAMIENTO EFATA',1580,90);
-  /* tarjeta izquierda */
-  rr(90,270,840,660,44,'#1a0f7a');
-  const gw=620,gh=465,gx=90+(840-gw)/2,gy=330+Math.sin(t*1.6)*8;
-  x.globalAlpha=.55;if(ig)x.drawImage(ig,gx,gy,gw,gh);x.globalAlpha=1;
-  x.save();x.beginPath();x.rect(gx,gy+gh*(1-p),gw,gh*p+2);x.clip();if(ic)x.drawImage(ic,gx,gy,gw,gh);x.restore();
-  /* tarjeta derecha */
-  rr(960,270,870,660,44,'#f0e3c8');
-  const cx=1395,cy=440,R=105;
-  x.lineWidth=24;x.lineCap='round';x.strokeStyle='#8fcfd4';x.beginPath();x.arc(cx,cy,R,0,7);x.stroke();
-  if(p>0){x.strokeStyle='#1a0f7a';x.beginPath();x.arc(cx,cy,R,-Math.PI/2,-Math.PI/2+Math.PI*2*p);x.stroke()}
-  x.fillStyle='#1a0f7a';x.textAlign='center';x.font='64px '+SER;x.fillText(Math.round(p*100)+'%',cx,cy+22);
-  rr(1020,610,750,30,15,'#8fcfd4');
-  if(p>0){const g=x.createLinearGradient(1020,0,1770,0);g.addColorStop(0,'#4fb8d6');g.addColorStop(1,'#fdd05a');rr(1020,610,Math.max(30,750*p),30,15,g)}
-  x.fillStyle='#1a0f7a';x.font='26px '+SAN;x.textAlign='left';x.fillText('Reunido',1020,700);x.textAlign='right';x.fillText('Meta',1770,700);
-  x.font='600 40px '+SAN;x.textAlign='left';x.fillText(fmt(S.goal*p),1020,748);x.textAlign='right';x.fillText(fmt(S.goal),1770,748);
-  x.font='26px '+SAN;x.textAlign='left';x.fillText('Falta',1020,800);x.font='600 34px '+SAN;x.fillText(fmt(Math.max(0,S.goal-S.goal*p)),1020,840);
-  rr(1020,860,750,52,26,'#1a0f7a');
-  const a1='Tu ofrenda ',a2='alumbra',a3=' a toda la congregación';x.font='24px '+SAN;
-  const w1=x.measureText(a1).width,w2=x.measureText(a2).width,w3=x.measureText(a3).width,sx=1395-(w1+w2+w3)/2;
-  x.textAlign='left';x.fillStyle='#f0e3c8';x.fillText(a1,sx,893);x.fillStyle='#fdd05a';x.fillText(a2,sx+w1,893);x.fillStyle='#f0e3c8';x.fillText(a3,sx+w1+w2,893);
-  /* olas y pie */
-  x.strokeStyle='#86b4c8';x.lineWidth=18;x.lineCap='round';x.beginPath();
-  for(let i=-20;i<=W+20;i+=10){const y=1005+Math.sin(i/60-t*2.2)*10;i<0?x.moveTo(i,y):x.lineTo(i,y)}x.stroke();
-  x.fillStyle='#f0e3c8';x.font='24px '+SAN;x.textAlign='center';x.fillText('I G L E S I A   A V I V A M I E N T O   E F A T A',W/2,1060);
-  if(il)x.drawImage(il,1790,950,88,100);};
- rec.start();const iv=setInterval(draw,1000/30);
- await new Promise(r=>setTimeout(r,10000));clearInterval(iv);
- const done=new Promise(r=>rec.onstop=r);rec.stop();await done;
- const ext=mt.startsWith('video/mp4')?'mp4':'webm',blob=new Blob(ch,{type:mt.split(';')[0]});
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='planta-electrica-tv.'+ext;document.body.appendChild(a);a.click();a.remove();
- m.textContent='Video listo. Al reproducirlo, activa repetir (bucle).';
-};
+/* videos: horizontal (TV) y vertical (celular) */
+async function makeVideo(fmt){
+ const bW=$('vidW'),bT=$('vidT'),m=$('msg');
+ if(!window.MediaRecorder){m.textContent='Tu navegador no puede grabar video.';return}
+ bW.disabled=bT.disabled=true;
+ try{
+  const wide=fmt==='w',LW=wide?1920:1080,LH=wide?1080:1920;
+  const low=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||(navigator.hardwareConcurrency||8)<=4,k=low?2/3:1;
+  const W=Math.round(LW*k),H=Math.round(LH*k);
+  m.textContent='Preparando…';
+  try{await Promise.all([document.fonts.load('80px "DM Serif Display"'),document.fonts.load('700 30px Lexend'),document.fonts.load('500 30px Lexend')])}catch(e){}
+  const ld=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
+  const sv=q=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(q);
+  const lg=$('logo').querySelector('img');
+  const [ig,ic,il]=await Promise.all([ld(sv(SV(true))),ld(sv(SV(false))),ld(lg?lg.src:'')]);
+  const mt=['video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+  if(!mt)throw 0;
+  const SER='"DM Serif Display",Georgia,serif',SAN='Lexend,system-ui,sans-serif',INK='#1a0f7a',CR='#f0e3c8',TE='#8fcfd4';
+  const C=wide?{c1:[80,190,740,750],c2:[850,190,990,750],gen:[130,325,640,480],ring:[1100,400,120,34],pct:88,
+   am:{x:1290,y:480,sz:150,w:510,al:'left',ly:340,ls:40},bar:[890,600,910,44],
+   me:{x:890,al:'left'},fa:{x:1350,al:'left'},ly:720,vy:795,vs:72,vw:420,ll:36,pill:[890,835,910,80,40,888],wy:1005,fy:1060,lg:[1790,955,88,100]}
+  :{c1:[60,360,960,520],c2:[60,910,960,840],gen:[240,395,600,450],ring:[540,1075,120,34],pct:88,
+   am:{x:540,y:1385,sz:130,w:860,al:'center',ly:1265,ls:38},bar:[120,1420,840,42],
+   me:{x:120,al:'left'},fa:{x:960,al:'right'},ly:1545,vy:1610,vs:64,vw:380,ll:34,pill:[120,1650,840,70,34,1695],wy:1820,fy:1885,lg:[950,1795,70,80]};
+  const rr=(g,a,b,c,d,r,f)=>{g.fillStyle=f;g.beginPath();g.roundRect(a,b,c,d,r);g.fill()};
+  const size=(g,t,w,sz,wt)=>{g.font=wt+' '+sz+'px '+SAN;const q=g.measureText(t).width;return q>w?Math.floor(sz*w/q):sz};
+  const mk=(img,w,h)=>{const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);if(img)c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c};
+  const bg=mk(ig,C.gen[2],C.gen[3]),bc=mk(ic,C.gen[2],C.gen[3]);
+  const st=document.createElement('canvas');st.width=W;st.height=H;const s=st.getContext('2d');s.scale(k,k);
+  s.fillStyle=TE;s.fillRect(0,0,LW,LH);
+  s.fillStyle=INK;s.textAlign='left';s.font='84px '+SER;
+  if(wide){s.fillText('Una planta eléctrica para nuestra casa',80,140)}
+  else{rr(s,290,50,500,46,10,'#86b4c8');s.fillStyle=CR;s.font='500 22px '+SAN;s.textAlign='center';s.fillText('IGLESIA AVIVAMIENTO EFATA',540,81);
+   s.fillStyle=INK;s.textAlign='left';s.font='96px '+SER;s.fillText('Una planta eléctrica',60,200);s.fillText('para nuestra casa',60,305);s.fillStyle=CR;s.fillRect(60,222,Math.min(s.measureText('Una planta eléctrica').width,900),7)}
+  rr(s,...C.c1,44,INK);rr(s,...C.c2,44,CR);
+  s.lineWidth=C.ring[3];s.strokeStyle=TE;s.beginPath();s.arc(C.ring[0],C.ring[1],C.ring[2],0,7);s.stroke();
+  s.fillStyle=INK;s.font='500 '+C.am.ls+'px '+SAN;s.textAlign=C.am.al;s.fillText('REUNIDO',C.am.x,C.am.ly);
+  rr(s,...C.bar,C.bar[3]/2,TE);
+  const vs=size(s,fmt(S.goal),C.vw,C.vs,700),as=size(s,fmt(S.raised),C.am.w,C.am.sz,700);
+  s.fillStyle=INK;s.font='500 '+C.ll+'px '+SAN;
+  s.textAlign=C.me.al;s.fillText('META',C.me.x,C.ly);s.textAlign=C.fa.al;s.fillText('FALTA',C.fa.x,C.ly);
+  s.font='700 '+vs+'px '+SAN;s.textAlign=C.me.al;s.fillText(fmt(S.goal),C.me.x,C.vy);
+  const P=C.pill;rr(s,P[0],P[1],P[2],P[3],P[3]/2,INK);
+  const a1='Tu ofrenda ',a2='alumbra',a3=' a toda la congregación',ps=size(s,a1+a2+a3,P[2]-60,P[4],500);s.font='500 '+ps+'px '+SAN;
+  const w1=s.measureText(a1).width,w2=s.measureText(a2).width,w3=s.measureText(a3).width,sx=P[0]+P[2]/2-(w1+w2+w3)/2;
+  s.textAlign='left';s.fillStyle=CR;s.fillText(a1,sx,P[5]);s.fillStyle='#fdd05a';s.fillText(a2,sx+w1,P[5]);s.fillStyle=CR;s.fillText(a3,sx+w1+w2,P[5]);
+  s.fillStyle=CR;s.font='500 26px '+SAN;s.textAlign='center';s.fillText('I G L E S I A   A V I V A M I E N T O   E F A T A',LW/2,C.fy);
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const target=pc()/100,[cx,cy,R,lw]=C.ring,[gx,gy0,gw,gh]=C.gen,[bx,by,bw,bh]=C.bar;
+  const draw=t=>{
+   const q=Math.max(0,Math.min(1,(t-.8)/4)),p=target*(1-Math.pow(1-q,3));
+   x.setTransform(1,0,0,1,0,0);x.drawImage(st,0,0);x.setTransform(k,0,0,k,0,0);
+   const gy=gy0+Math.sin(t*1.6)*8;
+   x.globalAlpha=.55;x.drawImage(bg,gx,gy,gw,gh);x.globalAlpha=1;
+   if(p>0){x.save();x.beginPath();x.rect(gx,gy+gh*(1-p),gw,gh*p+2);x.clip();x.drawImage(bc,gx,gy,gw,gh);x.restore()}
+   x.lineWidth=lw;x.lineCap='round';
+   if(p>0){x.strokeStyle=INK;x.beginPath();x.arc(cx,cy,R,-Math.PI/2,-Math.PI/2+Math.PI*2*p);x.stroke()}
+   x.fillStyle=INK;x.textAlign='center';x.font=C.pct+'px '+SER;x.fillText(Math.round(p*100)+'%',cx,cy+C.pct*.3);
+   x.textAlign=C.am.al;x.font='700 '+as+'px '+SAN;x.fillText(fmt(S.goal*p),C.am.x,C.am.y);
+   if(p>0){const g=x.createLinearGradient(bx,0,bx+bw,0);g.addColorStop(0,'#4fb8d6');g.addColorStop(1,'#fdd05a');rr(x,bx,by,Math.max(bh,bw*p),bh,bh/2,g)}
+   x.fillStyle=INK;x.font='700 '+vs+'px '+SAN;x.textAlign=C.fa.al;x.fillText(fmt(Math.max(0,S.goal-S.goal*p)),C.fa.x,C.vy);
+   x.strokeStyle='#86b4c8';x.lineWidth=18;x.lineCap='round';x.beginPath();
+   for(let i=-20;i<=LW+40;i+=20){const y=C.wy+Math.sin(i/60-t*2.2)*10;i<0?x.moveTo(i,y):x.lineTo(i,y)}x.stroke();
+   if(il)x.drawImage(il,...C.lg);
+  };
+  draw(0);
+  const rec=new MediaRecorder(cv.captureStream(30),{mimeType:mt,videoBitsPerSecond:low?2.5e6:6e6}),ch=[];
+  rec.ondataavailable=e=>e.data.size&&ch.push(e.data);
+  const stopped=new Promise(r=>rec.onstop=r);
+  rec.start(1000);
+  const T0=performance.now();let last=0,sec=-1;
+  await new Promise(res=>{const f=now=>{const el=now-T0;
+   if(now-last>=33){last=now;draw(el/1000)}
+   const sc=Math.min(10,Math.floor(el/1000));if(sc!==sec){sec=sc;m.textContent='Grabando… '+sc+' de 10 s. No cierres esta pantalla.'}
+   el<10000?requestAnimationFrame(f):res()};requestAnimationFrame(f)});
+  rec.stop();await stopped;
+  const ext=mt.startsWith('video/mp4')?'mp4':'webm',blob=new Blob(ch,{type:mt.split(';')[0]});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(wide?'planta-tv.':'planta-celular.')+ext;document.body.appendChild(a);a.click();a.remove();
+  m.textContent='Video listo. Al reproducirlo, activa repetir (bucle).';
+ }catch(e){m.textContent='No se pudo generar el video en este dispositivo. Prueba desde una computadora.'}
+ bW.disabled=bT.disabled=false;
+}
+$('vidW').onclick=()=>makeVideo('w');
+$('vidT').onclick=()=>makeVideo('t');
 </script>
 </body>
 </html>
