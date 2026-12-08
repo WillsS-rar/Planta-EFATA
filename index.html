@@ -140,12 +140,12 @@ $('logo').onclick=()=>{taps++;clearTimeout(tt);tt=setTimeout(()=>taps=0,900);
 $('cx').onclick=()=>$('panel').classList.remove('open');
 
 /* videos: horizontal (TV) y vertical (celular) */
-async function makeVideo(fmt){
+async function makeVideo(kind){
  const bW=$('vidW'),bT=$('vidT'),m=$('msg');
  if(!window.MediaRecorder){m.textContent='Tu navegador no puede grabar video.';return}
  bW.disabled=bT.disabled=true;
  try{
-  const wide=fmt==='w',LW=wide?1920:1080,LH=wide?1080:1920;
+  const wide=kind==='w',LW=wide?1920:1080,LH=wide?1080:1920;
   const low=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||(navigator.hardwareConcurrency||8)<=4,k=low?2/3:1;
   const W=Math.round(LW*k),H=Math.round(LH*k);
   m.textContent='Preparando…';
